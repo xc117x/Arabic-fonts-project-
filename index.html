@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الخطوط العربية التفاعلية</title>
+
+<style>
+body {
+    font-family: "Cairo", Arial, sans-serif;
+    background: #ffffff;
+    color: #1e3a8a; /* كحلي */
+    margin: 0;
+}
+
+.top-name {
+    position: fixed;
+    top: 10px;
+    right: 15px;
+    font-size: 14px;
+    color: #1e3a8a;
+}
+
+section {
+    max-width: 800px;
+    width: 90%;
+    margin: 80px auto 30px;
+    background: rgba(30, 58, 138, 0.05); /* فاتح كحلي */
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 10px 25px rgba(30, 58, 138, 0.2);
+}
+
+header {
+    text-align: center;
+    font-size: clamp(26px, 5vw, 36px);
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #1e3a8a;
+    text-align: center;
+    font-size: clamp(20px, 4vw, 26px);
+}
+
+p {
+    font-size: clamp(16px, 3.5vw, 20px);
+    text-align: center;
+}
+
+button {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    margin: 15px auto;
+    background: #1e3a8a;
+    color: #fff;
+    border: none;
+    padding: 15px;
+    border-radius: 14px;
+    font-size: clamp(16px, 4vw, 18px);
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2563eb; /* كحلي فاتح */
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    background: rgba(30, 58, 138, 0.1);
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: clamp(15px, 3.5vw, 18px);
+}
+
+.option {
+    background: rgba(30, 58, 138, 0.1);
+    padding: 14px;
+    margin: 10px 0;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: clamp(15px, 3.5vw, 18px);
+}
+
+.correct { background: #16a34a !important; color:#fff;}
+.wrong { background: #dc2626 !important; color:#fff;}
+
+#result {
+    text-align: center;
+    font-size: clamp(18px, 4vw, 22px);
+    color: #1e3a8a;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-name">عمل الطالبة: جنى ساعاتي</div>
+
+<!-- الصفحة الرئيسية -->
+<section id="home">
+    <header>مشروع الخطوط العربية</header>
+    <h2>اختاري القسم</h2>
+    <button onclick="showQuiz()">قسم الأسئلة</button>
+    <button onclick="showInfo()">قسم المعلومات</button>
+    <button onclick="showSaved()">المعلومات المحفوظة</button>
+</section>
+
+<!-- قسم الأسئلة -->
+<section id="quiz" style="display:none;">
+<h2>أسئلة اختيار من متعدد</h2>
+<p id="question"></p>
+<div id="options"></div>
+
+<button onclick="nextQuestion()">التالي</button>
+<button onclick="goHome()">العودة للرئيسية</button>
+<p id="result"></p>
+</section>
+
+<!-- قسم المعلومات -->
+<section id="info" style="display:none;">
+<h2>معلومات عن الخطوط العربية</h2>
+<p id="infoText">اضغطي التالي لعرض المعلومة</p>
+
+<button onclick="saveInfo()">حفظ المعلومة</button>
+<p id="saveResult" style="text-align:center; color:#1e3a8a; margin-top:10px;"></p>
+
+<button onclick="nextInfo()">التالي</button>
+<button onclick="goHome()">العودة للرئيسية</button>
+</section>
+
+<!-- قسم المعلومات المحفوظة -->
+<section id="saved" style="display:none;">
+<h2>المعلومات المحفوظة</h2>
+<ul id="savedList"></ul>
+<button onclick="goHome()">العودة للرئيسية</button>
+</section>
+
+<script>
+// ===== التنقل =====
+const home = document.getElementById("home");
+const info = document.getElementById("info");
+const saved = document.getElementById("saved");
+const quiz = document.getElementById("quiz");
+
+function hideAll() {
+    home.style.display = "none";
+    info.style.display = "none";
+    saved.style.display = "none";
+    quiz.style.display = "none";
+}
+
+function showInfo() {
+    hideAll();
+    info.style.display = "block";
+    resetInfo();
+}
+
+function showSaved() {
+    hideAll();
+    saved.style.display = "block";
+    displaySaved();
+}
+
+function showQuiz() {
+    hideAll();
+    quiz.style.display = "block";
+    resetQuiz();
+}
+
+function goHome() {
+    hideAll();
+    home.style.display = "block";
+}
+
+// ===== المعلومات =====
+const infos = [
+"الخط العربي من أقدم الفنون في العالم الإسلامي.",
+"الخط الكوفي هو أقدم أنواع الخط العربي.",
+"خط النسخ يستخدم في الكتب والمصاحف.",
+"خط الرقعة يتميز بالسرعة وسهولة الكتابة.",
+"خط الثلث من أجمل وأصعب الخطوط.",
+"الحروف العربية يتغير شكلها حسب موقعها.",
+"الزخرفة جزء مهم من جمال الخط العربي.",
+"كان الخطاطون يستخدمون قلم القصب.",
+"ساهم القرآن الكريم في تطور الخط العربي.",
+"يُعد الخط العربي فناً وهوية ثقافية."
+];
+
+let infoIndex = 0;
+let savedInfos = [];
+
+function resetInfo() {
+    infoIndex = 0;
+    infoText.innerText = "اضغطي التالي لعرض المعلومة";
+    saveResult.innerText = "";
+}
+
+function nextInfo() {
+    if(infoIndex < infos.length) {
+        infoText.innerText = infos[infoIndex];
+        saveResult.innerText = "";
+        infoIndex++;
+    } else {
+        infoText.innerText = "انتهى قسم المعلومات";
+    }
+}
+
+function saveInfo() {
+    if(infoIndex === 0) {
+        saveResult.innerText = "اضغطي التالي أولاً لعرض المعلومة";
+        return;
+    }
+    const current = infos[infoIndex-1];
+    if(!savedInfos.includes(current)) {
+        savedInfos.push(current);
+        saveResult.innerText = "تم حفظ المعلومة!";
+    } else {
+        saveResult.innerText = "تم حفظ هذه المعلومة مسبقًا";
+    }
+}
+
+function displaySaved() {
+    const ul = document.getElementById("savedList");
+    ul.innerHTML = "";
+    if(savedInfos.length === 0) {
+        ul.innerHTML = "<li>لا توجد معلومات محفوظة بعد.</li>";
+    } else {
+        savedInfos.forEach(info => {
+            const li = document.createElement("li");
+            li.innerText = info;
+            ul.appendChild(li);
+        });
+    }
+}
+
+// ===== الأسئلة =====
+const questions = [
+{ q:"ما أقدم خط عربي؟", options:["النسخ","الرقعة","الكوفي","الديواني"], answer:2 },
+{ q:"أي خط يستخدم في المصحف؟", options:["الثلث","النسخ","الرقعة","الكوفي"], answer:1 },
+{ q:"أي خط يتميز بالبساطة؟", options:["الثلث","الكوفي","الرقعة","الديواني"], answer:2 },
+{ q:"أي خط أكثر زخرفة؟", options:["النسخ","الرقعة","الثلث","الكوفي"], answer:2 },
+{ q:"بماذا كان يُكتب الخط قديماً؟", options:["قلم رصاص","قلم القصب","قلم حبر","ريشة"], answer:1 },
+{ q:"كم عدد الحروف العربية؟", options:["26","28","29","30"], answer:1 },
+{ q:"لماذا يختلف شكل الحرف؟", options:["للزخرفة","حسب الموقع","للجمال","عشوائياً"], answer:1 },
+{ q:"أي خط يستخدم في العناوين؟", options:["الثلث","الرقعة","النسخ","الكوفي"], answer:0 },
+{ q:"ما علاقة القرآن بالخط؟", options:["لا علاقة","ساهم في تطويره","قلل استخدامه","غير معروف"], answer:1 },
+{ q:"هل الخط العربي فن؟", options:["نعم","لا","أحياناً","نادراً"], answer:0 }
+];
+
+let qIndex=0, score=0, answered=false;
+
+function resetQuiz() {
+    qIndex=0; score=0; answered=false;
+    loadQuestion();
+    result.innerText = "";
+}
+
+function loadQuestion(){
+    answered=false;
+    question.innerText=questions[qIndex].q;
+    options.innerHTML="";
+    questions[qIndex].options.forEach((o,i)=>{
+        let d=document.createElement("div");
+        d.className="option";
+        d.innerText=o;
+        d.onclick=()=>checkAnswer(d,i);
+        options.appendChild(d);
+    });
+}
+
+function checkAnswer(el,i){
+    if(answered) return;
+    answered=true;
+    let c=questions[qIndex].answer;
+    if(i===c){ el.classList.add("correct"); score++; }
+    else{ el.classList.add("wrong"); options.children[c].classList.add("correct"); }
+}
+
+function nextQuestion(){
+    if(qIndex < questions.length-1){ qIndex++; loadQuestion(); }
+    else{
+        question.innerText="انتهى الاختبار";
+        options.innerHTML="";
+        result.innerText=`نتيجتك النهائية: ${score} / ${questions.length}`;
+    }
+}
+</script>
+
+</body>
+</html>
